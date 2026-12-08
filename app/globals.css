@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --wall: #c9d7d0;
+  --sheet: #f3f6f4;
+  --ink: #14241c;
+  --muted: #3d5248;
+  --rule: #c5d2cb;
+  --open: #0f5c3c;
+  --open-soft: #e4f2ea;
+  --held: #3a4742;
+  --held-bg: #e6eeea;
+  --full: #6f2f28;
+}
+
+@theme inline {
+  --color-wall: var(--wall);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-open: var(--open);
+  --color-open-soft: var(--open-soft);
+  --color-held: var(--held);
+  --color-held-bg: var(--held-bg);
+  --color-full: var(--full);
+  --font-sans: var(--font-atkinson);
+  --font-serif: var(--font-source-serif);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--font-sans), "Atkinson Hyperlegible", sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.day-strip button:focus-visible,
+.slot-list button:focus-visible {
+  outline-offset: -2px;
+}
+
+.btn-primary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.time-figure {
+  font-family: var(--font-serif), "Source Serif 4", Georgia, serif;
+  font-variant-numeric: lining-nums;
+}
+
+.btn {
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.btn-primary {
+  background: var(--open);
+  color: #fff;
+}
+
+.btn-primary[aria-disabled="true"] {
+  background: var(--held-bg);
+  color: var(--held);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.choice-bar {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.slip {
+  background-color: var(--sheet);
+  background-image: radial-gradient(circle at 9px 0, var(--wall) 7px, transparent 7.5px);
+  background-size: 18px 14px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slip-enter {
+    animation: slip-in 180ms ease-out;
+  }
+
+  .skeleton-bar {
+    animation: skeleton 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes slip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes skeleton {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .btn-primary {
+    border: 1px solid ButtonText;
+  }
+}

@@ -1,0 +1,141 @@
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it, vi } from "vitest"
+import { AppointmentPicker } from "./appointment-picker"
+import type { AppointmentDay, TimeSlot } from "./types"
+
+const days: AppointmentDay[] = [
+  { date: "2026-12-09", openings: 2 },
+  { date: "2026-12-11", openings: 0 },
+  { date: "2026-12-12", openings: 1 },
+]
+
+function slot(date: string, minutes: number, available: boolean): TimeSlot {
+  return { id: `${date}-${minutes}`, minutes, available }
+}
+
+const byDate: Record<string, TimeSlot[]> = {
+  "2026-12-09": [
+    slot("2026-12-09", 8 * 60 + 30, true),
+    slot("2026-12-09", 9 * 60, false),
+    slot("2026-12-09", 14 * 60, true),
+  ],
+  "2026-12-11": [],
+  "2026-12-12": [slot("2026-12-12", 10 * 60, true)],
+}
+
+const visit = {
+  clinicName: "Linden & Howe",
+  clinicianName: "Dr. Maren Cho",
+  visitLabel: "New patient visit",
+  durationMinutes: 30,
+  patientName: "Avery Quinn",
+}
+
+function renderPicker(loadDay: (date: string) => Promise<TimeSlot[]> = async (date) => byDate[date] ?? []) {
+  const onConfirm = vi.fn()
+  render(<AppointmentPicker {...visit} days={days} loadDay={loadDay} onConfirm={onConfirm} />)
+  return { onConfirm }
+}
+
+describe("AppointmentPicker", () => {
+  it("shows a loading state, then open and unavailable times", async () => {
+    let resolveDay: (slots: TimeSlot[]) => void = () => {}
+    renderPicker(
+      () =>
+        new Promise((resolve) => {
+          resolveDay = resolve
+        }),
+    )
+
+    expect(screen.getByText("Checking openings")).toBeInTheDocument()
+    resolveDay(byDate["2026-12-09"])
+
+    expect(await screen.findByRole("radio", { name: "8:30 am, morning, open" })).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "9:00 am, morning, unavailable" })).toHaveAttribute("aria-disabled", "true")
+    expect(screen.getByRole("radio", { name: "2:00 pm, afternoon, open" })).toBeInTheDocument()
+  })
+
+  it("does not select an unavailable time", async () => {
+    const user = userEvent.setup()
+    const { onConfirm } = renderPicker()
+    const held = await screen.findByRole("radio", { name: "9:00 am, morning, unavailable" })
+    await user.click(held)
+    expect(held).toHaveAttribute("aria-checked", "false")
+    await user.click(screen.getByRole("button", { name: "Confirm time" }))
+    expect(onConfirm).not.toHaveBeenCalled()
+  })
+
+  it("confirms a selected time and can choose another", async () => {
+    const user = userEvent.setup()
+    const { onConfirm } = renderPicker()
+    await user.click(await screen.findByRole("radio", { name: "8:30 am, morning, open" }))
+    expect(screen.getByRole("radio", { name: "8:30 am, morning, selected" })).toHaveAttribute("aria-checked", "true")
+    await user.click(screen.getByRole("button", { name: "Confirm 8:30 am" }))
+
+    expect(screen.getByRole("heading", { name: "Time confirmed" })).toHaveFocus()
+    expect(screen.getByText("8:30–9:00 am")).toBeInTheDocument()
+    expect(screen.getByText("Avery Quinn")).toBeInTheDocument()
+    expect(onConfirm).toHaveBeenCalledOnce()
+
+    await user.click(screen.getByRole("button", { name: "Choose another time" }))
+    expect(screen.getByRole("heading", { name: "Choose a time" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Confirm time" })).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("explains a booked day and moves to the next opening", async () => {
+    const user = userEvent.setup()
+    renderPicker()
+    await screen.findByRole("radio", { name: "8:30 am, morning, open" })
+    await user.click(screen.getByRole("radio", { name: "Friday 11 December, booked" }))
+    expect(await screen.findByText("This day is booked.")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Show Saturday" }))
+    expect(await screen.findByRole("radio", { name: "10:00 am, morning, open" })).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Saturday 12 December, 1 opening" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("moves between days and times with the keyboard", async () => {
+    const user = userEvent.setup()
+    renderPicker()
+    const wednesday = await screen.findByRole("radio", { name: "Wednesday 9 December, 2 openings" })
+    wednesday.focus()
+    await user.keyboard("{ArrowRight}")
+    expect(await screen.findByText("This day is booked.")).toBeInTheDocument()
+
+    await user.keyboard("{ArrowLeft}")
+    const first = await screen.findByRole("radio", { name: "8:30 am, morning, open" })
+    first.focus()
+    await user.keyboard("{ArrowDown}")
+    const held = screen.getByRole("radio", { name: "9:00 am, morning, unavailable" })
+    expect(held).toHaveFocus()
+    expect(held).toHaveAttribute("aria-checked", "false")
+    await user.keyboard("{ArrowDown}")
+    const afternoon = screen.getByRole("radio", { name: "2:00 pm, afternoon, open" })
+    expect(afternoon).toHaveFocus()
+    expect(afternoon).toHaveAttribute("aria-checked", "false")
+    await user.keyboard(" ")
+    expect(screen.getByRole("radio", { name: "2:00 pm, afternoon, selected" })).toHaveAttribute("aria-checked", "true")
+    await user.tab()
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("heading", { name: "Time confirmed" })).toBeInTheDocument()
+  })
+
+  it("can try again when a day does not load", async () => {
+    const user = userEvent.setup()
+    let calls = 0
+    renderPicker(() => {
+      calls += 1
+      if (calls === 1) return Promise.reject(new Error("offline"))
+      return Promise.resolve(byDate["2026-12-09"])
+    })
+
+    expect(await screen.findByText("Openings did not load")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Try again" }))
+    expect(await screen.findByRole("radio", { name: "8:30 am, morning, open" })).toBeInTheDocument()
+  })
+
+  it("says when there are no days", () => {
+    render(<AppointmentPicker {...visit} days={[]} loadDay={async () => []} />)
+    expect(screen.getByText("No days to show.")).toBeInTheDocument()
+  })
+})

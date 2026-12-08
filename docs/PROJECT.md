@@ -1,0 +1,46 @@
+# healthcare-ui
+
+## Goals
+
+A small set of interface components for healthtech and wellness products. The first one is an appointment time picker: choose a day, see which times are open and which are taken, pick one, and confirm it.
+
+The home page is a live preview so the repo can have a demo link once it is hosted.
+
+## Audience
+
+People building patient-facing booking flows, and anyone reviewing the component in the preview. The person using the picker is a patient choosing a visit, not a clinic administrator editing a schedule.
+
+## What is done
+
+- Next.js app with the preview on `/`.
+- `AppointmentPicker`, with loading, a booked day, a selected time, a confirmed time, and a failed load.
+- Keyboard use: arrows move through days and times, Enter or Space picks a time, then Confirm.
+- Screen reader names for days and times, a live region for results, and visible text for open, unavailable, full, and selected. State is not carried by color alone.
+- Fictional clinic, clinician, and patient. No contact details.
+- Tests for the picker and the date formatting.
+
+## What is next
+
+- An intake form and a care-plan summary, in the same visual system.
+- A way for the picker to start from a chosen date, and to show a visit that was already confirmed.
+- Publishable package entry, if this should be installed rather than copied.
+- [DENYS: say what you want the second component to be, and whether this should stay a preview app or become a package.]
+
+## Constraints
+
+- Mock data only. No real people, clinics, companies, emails, or phone numbers.
+- The preview must not claim a visit was sent anywhere. Confirmation is local.
+- Keep the dependency list small. Add a shadcn primitive through the CLI when a later component needs a dialog, field, or toast. This picker is custom because a day book is not a stock calendar.
+- Respect `prefers-reduced-motion`. The only motion is the confirmed slip, and it is skipped when reduced motion is requested.
+- MIT license. Fonts stay under their own SIL Open Font Licenses.
+- Do not commit secrets. There are no environment variables for this preview.
+
+## Design
+
+The preview is a clinic day book on a cool plaster wall: a paper sheet for the days and times, and the chosen time set large in serif beside it. Atkinson Hyperlegible is the interface type because it was drawn for readability. Source Serif 4 is only the clinic name and the time.
+
+Shader backgrounds, 3D cards, and shimmer buttons do not belong on a control someone uses to pick a visit. Those libraries stay unused until a screen actually needs them.
+
+The light wall is intentional. A dark theme is not part of this first screen.
+
+[DENYS: change the clinic name, the palette, or the type if you want this to feel more like your work.]
