@@ -7,6 +7,7 @@ import {
   formatLongDate,
   formatRange,
   formatTime,
+  formatTimeZone,
   formatWeekdayLong,
   formatWeekdayShort,
   nextOpenDay,
@@ -37,6 +38,7 @@ export function AppointmentPicker({
   visitLabel,
   durationMinutes,
   patientName,
+  timeZone,
   days,
   loadDay,
   onConfirm,
@@ -75,6 +77,7 @@ export function AppointmentPicker({
   const selectedSlot = slots.find((slot) => slot.id === picked?.id) ?? null
   const following = nextOpenDay(days, selectedDate)
   const cursorIndex = slots.length === 0 ? 0 : Math.min(cursor.index, slots.length - 1)
+  const zoneLabel = formatTimeZone(timeZone, selectedDate || days[0]?.date || "1970-01-01")
 
   useEffect(() => {
     if (!selectedDate) return
@@ -172,6 +175,7 @@ export function AppointmentPicker({
           visitLabel={visitLabel}
           durationMinutes={durationMinutes}
           patientName={patientName}
+          zoneLabel={zoneLabel}
           headingRef={slipRef}
           titleId={titleId}
           onChooseAnother={chooseAnother}
@@ -186,6 +190,10 @@ export function AppointmentPicker({
             <p className="mt-3 text-base">{clinicianName}</p>
             <p className="text-base text-muted">{visitLabel}</p>
             <p className="text-base text-muted">{durationMinutes} minutes</p>
+            <p className="mt-3 inline-flex items-center gap-2 text-sm text-muted">
+              <ClockIcon />
+              <span>Times in {zoneLabel}</span>
+            </p>
 
             {days.length > 0 ? (
               <DayStrip
@@ -244,6 +252,7 @@ export function AppointmentPicker({
                 {phase === "ready" && slots.length > 0 ? (
                   <SlotList
                     date={selectedDate}
+                    zoneLabel={zoneLabel}
                     slots={slots}
                     selectedId={selectedSlot?.id ?? null}
                     cursorIndex={cursorIndex}
@@ -259,6 +268,7 @@ export function AppointmentPicker({
             <ChoiceSummary
               selectedSlot={selectedSlot}
               date={selectedDate}
+              zoneLabel={zoneLabel}
               onConfirm={confirmVisit}
             />
           </div>
@@ -338,6 +348,7 @@ function DayStrip({
 
 function SlotList({
   date,
+  zoneLabel,
   slots,
   selectedId,
   cursorIndex,
@@ -345,6 +356,7 @@ function SlotList({
   onSelect,
 }: {
   date: string
+  zoneLabel: string
   slots: TimeSlot[]
   selectedId: string | null
   cursorIndex: number
@@ -381,7 +393,7 @@ function SlotList({
   }
 
   return (
-    <div role="radiogroup" aria-label={`Times on ${formatLongDate(date)}`} className="slot-list mt-4">
+    <div role="radiogroup" aria-label={`Times on ${formatLongDate(date)}, ${zoneLabel}`} className="slot-list mt-4">
       {groups.map((group) => (
         <div key={group.period}>
           <p className="pt-4 pb-1 text-sm text-muted" aria-hidden="true">
@@ -426,10 +438,12 @@ function SlotList({
 function ChoiceSummary({
   selectedSlot,
   date,
+  zoneLabel,
   onConfirm,
 }: {
   selectedSlot: TimeSlot | null
   date: string
+  zoneLabel: string
   onConfirm: () => void
 }) {
   const hintId = useId()
@@ -440,7 +454,12 @@ function ChoiceSummary({
       ) : (
         <p className="font-serif text-2xl leading-tight text-ink lg:text-5xl">Choose an open time</p>
       )}
-      {date ? <p className="text-sm text-muted lg:text-base">{formatLongDate(date)}</p> : null}
+      {date ? (
+        <p className="text-sm text-muted lg:text-base">
+          {formatLongDate(date)}
+          <span className="block">{zoneLabel}</span>
+        </p>
+      ) : null}
       {selectedSlot ? null : (
         <p id={hintId} className="sr-only">
           Choose an open time first.
@@ -466,6 +485,7 @@ function ConfirmedSlip({
   visitLabel,
   durationMinutes,
   patientName,
+  zoneLabel,
   headingRef,
   titleId,
   onChooseAnother,
@@ -476,6 +496,7 @@ function ConfirmedSlip({
   visitLabel: string
   durationMinutes: number
   patientName: string
+  zoneLabel: string
   headingRef: RefObject<HTMLHeadingElement | null>
   titleId: string
   onChooseAnother: () => void
@@ -491,6 +512,10 @@ function ConfirmedSlip({
         <div>
           <dt className="text-sm text-muted">Day</dt>
           <dd>{formatLongDate(visit.date)}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-muted">Time zone</dt>
+          <dd>{zoneLabel}</dd>
         </div>
         <div>
           <dt className="text-sm text-muted">With</dt>
@@ -511,6 +536,15 @@ function ConfirmedSlip({
         Choose another time
       </button>
     </div>
+  )
+}
+
+function ClockIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <circle cx="8" cy="8" r="6.25" />
+      <path d="M8 4.5V8l2.25 1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 

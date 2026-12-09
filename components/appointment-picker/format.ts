@@ -70,3 +70,19 @@ export function openingsLabel(count: number): string {
   if (count === 1) return "1 opening"
   return `${count} openings`
 }
+
+/**
+ * Names the clinic's time zone for a given day, e.g. "Central European Time (Berlin)".
+ * The day matters: the generic name stays the same across daylight saving,
+ * but the GMT offset fallback (for zones without a name) does not.
+ */
+export function formatTimeZone(timeZone: string, iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number)
+  const noon = new Date(Date.UTC(year, (month ?? 1) - 1, day ?? 1, 12))
+  const name =
+    new Intl.DateTimeFormat("en-GB", { timeZone, timeZoneName: "longGeneric" })
+      .formatToParts(noon)
+      .find((part) => part.type === "timeZoneName")?.value ?? timeZone
+  const city = timeZone.split("/").pop()?.replaceAll("_", " ")
+  return city && city !== timeZone && !name.includes(city) ? `${name} (${city})` : name
+}

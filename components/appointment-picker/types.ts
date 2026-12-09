@@ -23,6 +23,11 @@ export type AppointmentPickerProps = {
   visitLabel: string
   durationMinutes: number
   patientName: string
+  /**
+   * IANA time zone of the clinic, e.g. "Europe/Berlin". Slot minutes are read
+   * in this zone, and the picker names it next to every time.
+   */
+  timeZone: string
   days: AppointmentDay[]
   /**
    * Loads the slots for one day. Reject the promise if the day cannot be read.

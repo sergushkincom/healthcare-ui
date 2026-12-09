@@ -30,6 +30,7 @@ const visit = {
   visitLabel: "New patient visit",
   durationMinutes: 30,
   patientName: "Avery Quinn",
+  timeZone: "Europe/Berlin",
 }
 
 function renderPicker(loadDay: (date: string) => Promise<TimeSlot[]> = async (date) => byDate[date] ?? []) {
@@ -132,6 +133,19 @@ describe("AppointmentPicker", () => {
     expect(await screen.findByText("Openings did not load")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Try again" }))
     expect(await screen.findByRole("radio", { name: "8:30 am, morning, open" })).toBeInTheDocument()
+  })
+
+  it("names the clinic time zone next to the times", async () => {
+    const user = userEvent.setup()
+    renderPicker()
+    expect(screen.getByText("Times in Central European Time (Berlin)")).toBeInTheDocument()
+    expect(
+      await screen.findByRole("radiogroup", { name: "Times on Wednesday 9 December, Central European Time (Berlin)" }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("radio", { name: "8:30 am, morning, open" }))
+    await user.click(screen.getByRole("button", { name: "Confirm 8:30 am" }))
+    expect(screen.getByText("Time zone")).toBeInTheDocument()
+    expect(screen.getByText("Central European Time (Berlin)")).toBeInTheDocument()
   })
 
   it("says when there are no days", () => {

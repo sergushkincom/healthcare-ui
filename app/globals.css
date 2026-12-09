@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --wall: #c9d7d0;
   --sheet: #f3f6f4;
   --ink: #14241c;
@@ -12,6 +12,25 @@
   --held: #3a4742;
   --held-bg: #e6eeea;
   --full: #6f2f28;
+  --on-open: #ffffff;
+}
+
+/* Night wall: the same day book under a desk lamp. Same token names, so the
+   component code does not change; only the values do. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wall: #0e1713;
+    --sheet: #16221d;
+    --ink: #e4eee8;
+    --muted: #a7bbb1;
+    --rule: #2b3a33;
+    --open: #84d4aa;
+    --open-soft: #1d3a2c;
+    --held: #a3b2ab;
+    --held-bg: #1f2a25;
+    --full: #f2a195;
+    --on-open: #0a1a12;
+  }
 }
 
 @theme inline {
@@ -25,6 +44,7 @@
   --color-held: var(--held);
   --color-held-bg: var(--held-bg);
   --color-full: var(--full);
+  --color-on-open: var(--on-open);
   --font-sans: var(--font-atkinson);
   --font-serif: var(--font-source-serif);
 }
@@ -69,7 +89,7 @@ body {
 
 .btn-primary {
   background: var(--open);
-  color: #fff;
+  color: var(--on-open);
 }
 
 .btn-primary[aria-disabled="true"] {
