@@ -17,7 +17,9 @@ People building patient-facing booking flows, and anyone reviewing the component
 - Keyboard use: arrows move through days and times, Enter or Space picks a time, then Confirm.
 - Screen reader names for days and times, a live region for results, and visible text for open, unavailable, full, and selected. State is not carried by color alone.
 - Fictional clinic, clinician, and patient. No contact details.
-- Tests for the picker and the date formatting.
+- The clinic's time zone, named next to the times, in the summary, and on the confirmed slip.
+- Light and dark themes from the same tokens.
+- Tests for the picker and the date formatting, plus Playwright + axe checks of every demo state in light, dark, and mobile.
 
 ## What is next
 
@@ -41,6 +43,6 @@ The preview is a clinic day book on a cool plaster wall: a paper sheet for the d
 
 Shader backgrounds, 3D cards, and shimmer buttons do not belong on a control someone uses to pick a visit. Those libraries stay unused until a screen actually needs them.
 
-The light wall is intentional. A dark theme is not part of this first screen.
+The light wall is the default. A night wall follows the system's dark mode (`prefers-color-scheme`): the same token names in `app/globals.css` get darker values, so component code does not change. Both themes are checked by axe in CI.
 
 [DENYS: change the clinic name, the palette, or the type if you want this to feel more like your work.]
