@@ -113,4 +113,5 @@ export const previewVisit = {
   visitLabel: "New patient visit",
   durationMinutes: 30,
   patientName: "Avery Quinn",
+  timeZone: "Europe/Berlin",
 }
