@@ -20,6 +20,7 @@ const serif = Source_Serif_4({
 export const metadata: Metadata = {
   title: "Choose a time · healthcare-ui",
   description: "Preview of an appointment time picker for a fictional clinic visit.",
+  twitter: { card: "summary_large_image" },
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
