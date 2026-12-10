@@ -4,9 +4,11 @@
 
 React component library for healthtech and wellness products — booking flows, intake forms, care plans, appointment pickers, and more.
 
-**Status:** In progress. The first component is an appointment time picker, shown on the home page. Any data is mock-only — no real patient data.
+**Status:** In progress. The first component is an appointment time picker. Any data is mock-only — no real patient data.
 
-## Preview
+**Live demo: [healthcare-ui-sage.vercel.app](https://healthcare-ui-sage.vercel.app)** — book a fictional visit with the mouse, the keyboard, or on a phone. The demo week always starts tomorrow (Berlin time), so it never shows dates that have passed.
+
+## Run it locally
 
 ```bash
 npm install
@@ -42,7 +44,9 @@ import { AppointmentPicker } from "@/components/appointment-picker/appointment-p
 - Days and times are radio groups: arrow keys move, Enter or Space picks, then a separate Confirm.
 - Open, unavailable, full, and selected are written as text, not shown by color alone.
 - A live region announces loading, booked days, and the chosen time.
-- Every pull request runs [axe](https://github.com/dequelabs/axe-core) through Playwright on each demo state (times loaded, time selected, booked day, confirmed) in light, dark, and a phone viewport. A serious or critical violation fails CI.
+- With reduced motion turned on in the system, the confirmed slip and the loading bars do not animate.
+- The demo fits a 390px phone screen without sideways scrolling.
+- Every pull request runs [axe](https://github.com/dequelabs/axe-core) through Playwright on each demo state (times loaded, time selected, booked day, confirmed) in light, dark, and a phone viewport. A serious or critical violation fails CI. The same run checks reduced motion and the 390px layout.
 
 ## Scripts
 
