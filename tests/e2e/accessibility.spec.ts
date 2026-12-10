@@ -36,7 +36,8 @@ test.describe("appointment picker demo", () => {
 
   test("has no serious or critical axe violations on a booked day", async ({ page }) => {
     await openDemo(page)
-    await page.getByRole("radio", { name: /Friday 11 December, booked/ }).click()
+    // The demo week rolls forward daily; the third day is always fully booked.
+    await page.getByRole("radio", { name: /, booked$/ }).click()
     await expect(page.getByText("This day is booked.")).toBeVisible()
     await expectNoBlockingViolations(page, "booked day")
   })
@@ -54,10 +55,10 @@ test.describe("appointment picker demo", () => {
     await openDemo(page)
     await expect(page.getByText("Times in Central European Time (Berlin)")).toBeVisible()
 
-    const wednesday = page.getByRole("radio", { name: /Wednesday 9 December/ })
-    await wednesday.focus()
+    const dayRadios = page.getByRole("radiogroup", { name: "Choose a day" }).getByRole("radio")
+    await dayRadios.nth(0).focus()
     await page.keyboard.press("ArrowRight")
-    await expect(page.getByRole("radio", { name: /Thursday 10 December/ })).toHaveAttribute("aria-checked", "true")
+    await expect(dayRadios.nth(1)).toHaveAttribute("aria-checked", "true")
 
     // Tab leaves the day group and lands on the first time.
     await expect(page.getByRole("radio", { name: /9:00 am, morning, open/ })).toBeVisible()
@@ -74,6 +75,25 @@ test.describe("appointment picker demo", () => {
     await page.keyboard.press("Enter")
     await expect(page.getByRole("heading", { name: "Time confirmed" })).toBeFocused()
     await expect(page.getByText("Central European Time (Berlin)", { exact: true })).toBeVisible()
+  })
+
+  test("drops all motion when the system asks for reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/", { waitUntil: "domcontentloaded" })
+    const skeleton = page.locator(".skeleton-bar").first()
+    if (await skeleton.count()) {
+      await expect(skeleton).toHaveCSS("animation-name", "none")
+    }
+    await page.getByRole("radio", { name: /8:30 am, morning, open/ }).click()
+    await page.getByRole("button", { name: "Confirm 8:30 am" }).click()
+    await expect(page.locator(".slip-enter")).toHaveCSS("animation-name", "none")
+  })
+
+  test("fits a 390px phone without sideways scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openDemo(page)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
   })
 })
 
