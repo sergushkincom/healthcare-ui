@@ -4,7 +4,7 @@
 
 A small set of interface components for healthtech and wellness products. The first one is an appointment time picker: choose a day, see which times are open and which are taken, pick one, and confirm it.
 
-The home page is a live preview so the repo can have a demo link once it is hosted.
+The home page is the live demo: https://healthcare-ui-sage.vercel.app (production deploy of `main` on Vercel).
 
 ## Audience
 
@@ -12,14 +12,15 @@ People building patient-facing booking flows, and anyone reviewing the component
 
 ## What is done
 
-- Next.js app with the preview on `/`.
+- Next.js app with the preview on `/`, deployed on Vercel and linked from the README.
+- Demo dates that roll forward: the week starts tomorrow in the clinic's time zone, skips Sunday, and the third day is always fully booked. The page is prerendered and refreshed hourly (`use cache` with `cacheLife("hours")`).
 - `AppointmentPicker`, with loading, a booked day, a selected time, a confirmed time, and a failed load.
 - Keyboard use: arrows move through days and times, Enter or Space picks a time, then Confirm.
 - Screen reader names for days and times, a live region for results, and visible text for open, unavailable, full, and selected. State is not carried by color alone.
 - Fictional clinic, clinician, and patient. No contact details.
 - The clinic's time zone, named next to the times, in the summary, and on the confirmed slip.
 - Light and dark themes from the same tokens.
-- Tests for the picker and the date formatting, plus Playwright + axe checks of every demo state in light, dark, and mobile.
+- Tests for the picker and the date formatting, plus Playwright + axe checks of every demo state in light, dark, and mobile, a reduced-motion check, and a 390px layout check.
 
 ## What is next
 
