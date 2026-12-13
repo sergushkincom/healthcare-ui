@@ -2,6 +2,8 @@ import { ImageResponse } from "next/og"
 
 // Shared-link preview for the appointment picker. Colours are the light
 // tokens from globals.css (--wall, --sheet, --ink, --muted, --open).
+// Generated at build time; static export has no image server.
+export const dynamic = "force-static"
 export const alt = "Choose a time: an appointment time picker from healthcare-ui"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"

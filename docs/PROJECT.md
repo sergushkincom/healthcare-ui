@@ -4,7 +4,7 @@
 
 A small set of interface components for healthtech and wellness products. The first one is an appointment time picker: choose a day, see which times are open and which are taken, pick one, and confirm it.
 
-The home page is the live demo: https://healthcare-ui-sage.vercel.app (production deploy of `main` on Vercel).
+The home page is the live demo: https://healthcare-ui.pages.dev (Cloudflare Pages, static export of `main`). The old Vercel URL, https://healthcare-ui-sage.vercel.app, stays up for now.
 
 ## Audience
 
@@ -12,8 +12,8 @@ People building patient-facing booking flows, and anyone reviewing the component
 
 ## What is done
 
-- Next.js app with the preview on `/`, deployed on Vercel and linked from the README.
-- Demo dates that roll forward: the week starts tomorrow in the clinic's time zone, skips Sunday, and the third day is always fully booked. The page is prerendered and refreshed hourly (`use cache` with `cacheLife("hours")`).
+- Next.js app with the preview on `/`, deployed on Cloudflare Pages and linked from the README.
+- Demo dates that roll forward: the week starts tomorrow in the clinic's time zone, skips Sunday, and the third day is always fully booked. The schedule is computed in the browser from today's date, so a static export does not freeze the week on the day the site was built.
 - `AppointmentPicker`, with loading, a booked day, a selected time, a confirmed time, and a failed load.
 - Keyboard use: arrows move through days and times, Enter or Space picks a time, then Confirm.
 - Screen reader names for days and times, a live region for results, and visible text for open, unavailable, full, and selected. State is not carried by color alone.
@@ -28,6 +28,10 @@ People building patient-facing booking flows, and anyone reviewing the component
 - A way for the picker to start from a chosen date, and to show a visit that was already confirmed.
 - Publishable package entry, if this should be installed rather than copied.
 - [DENYS: say what you want the second component to be, and whether this should stay a preview app or become a package.]
+
+## Hosting
+
+Cloudflare Pages at https://healthcare-ui.pages.dev. Static export only. Build command `npm run build`, output directory `out`. The old Vercel URL (https://healthcare-ui-sage.vercel.app) stays up for now. No server code.
 
 ## Constraints
 

@@ -48,6 +48,35 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Static export guard
+        run: |
+          node --input-type=module <<'EOF'
+          import { existsSync, readFileSync } from "node:fs";
+
+          const config = readFileSync("next.config.ts", "utf8");
+          const hasExport = config.split("\n").some((line) =>
+            /output:\s*["']export["']/.test(line.split("//")[0]),
+          );
+          if (!hasExport) {
+            console.error('next.config.ts must set output: "export".');
+            process.exit(1);
+          }
+
+          if (!existsSync("out/index.html")) {
+            console.error("npm run build did not write out/index.html.");
+            process.exit(1);
+          }
+
+          // Cloudflare runs a repo-root functions/ directory as Pages Functions,
+          // and _worker.js in the publish directory as a Worker.
+          const forbidden = ["out/functions", "out/_worker.js", "functions", "_worker.js"];
+          const found = forbidden.filter((entry) => existsSync(entry));
+          if (found.length > 0) {
+            console.error(`Refusing a server runtime on Cloudflare Pages: ${found.join(", ")}`);
+            process.exit(1);
+          }
+          EOF
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
