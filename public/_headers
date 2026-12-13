@@ -1,0 +1,7 @@
+# The open graph file is written without an extension, so Pages would
+# serve it as octet-stream and link previews would drop it.
+# Do not set X-Frame-Options or frame-ancestors. This preview is embedded.
+/opengraph-image
+  Content-Type: image/png
+/opengraph-image/
+  Content-Type: image/png

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import { Atkinson_Hyperlegible, Source_Serif_4 } from "next/font/google"
+import { siteUrl } from "@/lib/site"
 import "./globals.css"
 
 const sans = Atkinson_Hyperlegible({
@@ -18,8 +19,15 @@ const serif = Source_Serif_4({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Choose a time · healthcare-ui",
   description: "Preview of an appointment time picker for a fictional clinic visit.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    url: "/",
+    title: "Choose a time · healthcare-ui",
+    description: "Preview of an appointment time picker for a fictional clinic visit.",
+  },
   twitter: { card: "summary_large_image" },
 }
 

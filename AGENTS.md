@@ -32,6 +32,10 @@ Next.js App Router, React, TypeScript, Tailwind CSS. The appointment picker is a
 
 Read `node_modules/next/dist/docs/` before changing framework code. This Next.js version differs from older training data.
 
+## Hosting
+
+Cloudflare Pages at https://healthcare-ui.pages.dev. Static export only (`output: 'export'`). Build command `npm run build`, output directory `out`. The old Vercel URL (https://healthcare-ui-sage.vercel.app) stays up for now. Do not add server code: no API routes, middleware, server actions, ISR, Pages Functions (`functions/`), or `_worker.js`.
+
 ## Git
 
 Commit as Denys Sergushkin when he is the author of the change. Do not commit secrets, `.next`, or `node_modules`.

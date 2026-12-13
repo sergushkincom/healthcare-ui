@@ -6,7 +6,7 @@ React component library for healthtech and wellness products — booking flows, 
 
 **Status:** In progress. The first component is an appointment time picker. Any data is mock-only — no real patient data.
 
-**Live demo: [healthcare-ui-sage.vercel.app](https://healthcare-ui-sage.vercel.app)** — book a fictional visit with the mouse, the keyboard, or on a phone. The demo week always starts tomorrow (Berlin time), so it never shows dates that have passed.
+**Live demo: [healthcare-ui.pages.dev](https://healthcare-ui.pages.dev)** — book a fictional visit with the mouse, the keyboard, or on a phone. The demo week always starts tomorrow (Berlin time), so it never shows dates that have passed. The old deploy at [healthcare-ui-sage.vercel.app](https://healthcare-ui-sage.vercel.app) is still up.
 
 ## Run it locally
 
@@ -54,7 +54,8 @@ import { AppointmentPicker } from "@/components/appointment-picker/appointment-p
 - `npm test` — unit tests
 - `npm run lint` — lint
 - `npm run typecheck` — TypeScript
-- `npm run build` — production build
+- `npm run build` — static export into `out`
+- `npm start` — serve that export (after the build)
 - `npm run test:e2e` — Playwright + axe on the demo (run `npx playwright install chromium` once)
 
 ## Credits
