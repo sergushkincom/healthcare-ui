@@ -34,7 +34,7 @@ Read `node_modules/next/dist/docs/` before changing framework code. This Next.js
 
 ## Hosting
 
-Cloudflare Pages at https://healthcare-ui.pages.dev. Static export only (`output: 'export'`). Build command `npm run build`, output directory `out`. The old Vercel URL (https://healthcare-ui-sage.vercel.app) stays up for now. Do not add server code: no API routes, middleware, server actions, ISR, Pages Functions (`functions/`), or `_worker.js`.
+Cloudflare Pages at https://healthcare-ui.pages.dev. Static export only (`output: 'export'`). Build command `npm run build`, output directory `out`. The old Vercel URL (https://healthcare-ui-sage.vercel.app) stays up for now. Do not add server code: no API routes, middleware, server actions, ISR, Pages Functions (`functions/`), or `_worker.js`. The `cost-guard` workflow fails a pull request that adds `middleware.ts` or `proxy.ts`, `force-dynamic` rendering, an Edge OG route, or image optimization without `images.unoptimized`.
 
 ## Git
 
