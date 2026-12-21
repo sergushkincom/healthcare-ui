@@ -37,14 +37,14 @@ import { AppointmentPicker } from "@/components/appointment-picker/appointment-p
 />
 ```
 
-`days` lists the dates a person can look at, with how many openings each one has. `loadDay` returns the slots for one date. A slot is `{ id, minutes, available }`, with `minutes` counted from midnight. `timeZone` is the clinic's IANA zone; the picker names it ("Times in Central European Time (Berlin)") next to the times, in the summary, and on the confirmed slip. The picker shows loading, a booked day, a selected time, and a confirmed time, in light and dark (it follows the system setting).
+`days` lists the dates a person can look at, with how many openings each one has. `loadDay` returns the slots for one date. A slot is `{ id, minutes, available }`, with `minutes` counted from midnight. `timeZone` is the clinic's IANA zone; the picker names it ("Times in Central European Time (Berlin)") next to the times, in the summary, and on the confirmed receipt. The picker shows loading, a booked day, a selected time, and a confirmed time, in light and dark (it follows the system setting). After a day change, the times appear one after another. Confirming a time opens a receipt with the visit details, a calendar download, and Reschedule.
 
 ## Accessibility
 
 - Days and times are radio groups: arrow keys move, Enter or Space picks, then a separate Confirm.
 - Open, unavailable, full, and selected are written as text, not shown by color alone.
 - A live region announces loading, booked days, and the chosen time.
-- With reduced motion turned on in the system, the confirmed slip and the loading bars do not animate.
+- With reduced motion turned on in the system, the times, the confirmed receipt, the return to the picker, and the loading bars do not animate.
 - The demo fits a 390px phone screen without sideways scrolling.
 - Every pull request runs [axe](https://github.com/dequelabs/axe-core) through Playwright on each demo state (times loaded, time selected, booked day, confirmed) in light, dark, and a phone viewport. A serious or critical violation fails CI. The same run checks reduced motion and the 390px layout.
 

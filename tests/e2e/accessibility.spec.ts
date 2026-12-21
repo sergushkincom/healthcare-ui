@@ -47,7 +47,25 @@ test.describe("appointment picker demo", () => {
     await page.getByRole("radio", { name: /8:30 am, morning, open/ }).click()
     await page.getByRole("button", { name: "Confirm 8:30 am" }).click()
     await expect(page.getByRole("heading", { name: "Time confirmed" })).toBeFocused()
+    await expect(page.getByRole("button", { name: "Add to calendar (.ics)" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Reschedule" })).toBeVisible()
     await expectNoBlockingViolations(page, "confirmed")
+  })
+
+  test("downloads a calendar file and can reschedule", async ({ page }) => {
+    await openDemo(page)
+    await page.getByRole("radio", { name: /8:30 am, morning, open/ }).click()
+    await page.getByRole("button", { name: "Confirm 8:30 am" }).click()
+    await expect(page.getByRole("heading", { name: "Time confirmed" })).toBeVisible()
+
+    const downloadPromise = page.waitForEvent("download")
+    await page.getByRole("button", { name: "Add to calendar (.ics)" }).click()
+    const download = await downloadPromise
+    expect(download.suggestedFilename()).toMatch(/^visit-\d{4}-\d{2}-\d{2}-0830\.ics$/)
+
+    await page.getByRole("button", { name: "Reschedule" }).click()
+    await expect(page.getByRole("heading", { name: "Choose a time" })).toBeVisible()
+    await expect(page.getByRole("radio", { name: /8:30 am, morning, open/ })).toBeVisible()
   })
 
   test("can be booked with the keyboard alone and names the time zone", async ({ page, isMobile }) => {
@@ -84,9 +102,14 @@ test.describe("appointment picker demo", () => {
     if (await skeleton.count()) {
       await expect(skeleton).toHaveCSS("animation-name", "none")
     }
-    await page.getByRole("radio", { name: /8:30 am, morning, open/ }).click()
+    const slot = page.getByRole("radio", { name: /8:30 am, morning, open/ })
+    await expect(slot).toBeVisible()
+    await expect(slot).toHaveCSS("animation-name", "none")
+    await slot.click()
     await page.getByRole("button", { name: "Confirm 8:30 am" }).click()
     await expect(page.locator(".slip-enter")).toHaveCSS("animation-name", "none")
+    await page.getByRole("button", { name: "Reschedule" }).click()
+    await expect(page.locator(".picker-return")).toHaveCSS("animation-name", "none")
   })
 
   test("fits a 390px phone without sideways scrolling", async ({ page }) => {

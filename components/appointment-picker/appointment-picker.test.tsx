@@ -79,9 +79,32 @@ describe("AppointmentPicker", () => {
     expect(screen.getByText("Avery Quinn")).toBeInTheDocument()
     expect(onConfirm).toHaveBeenCalledOnce()
 
-    await user.click(screen.getByRole("button", { name: "Choose another time" }))
+    expect(screen.getByRole("button", { name: "Add to calendar (.ics)" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Reschedule" }))
     expect(screen.getByRole("heading", { name: "Choose a time" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Confirm time" })).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("downloads a calendar file for the confirmed visit", async () => {
+    const user = userEvent.setup()
+    const createObjectURL = vi.fn(() => "blob:visit")
+    const revokeObjectURL = vi.fn()
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, writable: true, value: createObjectURL })
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, writable: true, value: revokeObjectURL })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
+
+    try {
+      renderPicker()
+      await user.click(await screen.findByRole("radio", { name: "8:30 am, morning, open" }))
+      await user.click(screen.getByRole("button", { name: "Confirm 8:30 am" }))
+      await user.click(screen.getByRole("button", { name: "Add to calendar (.ics)" }))
+
+      expect(createObjectURL).toHaveBeenCalledOnce()
+      expect(click).toHaveBeenCalledOnce()
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:visit")
+    } finally {
+      click.mockRestore()
+    }
   })
 
   it("explains a booked day and moves to the next opening", async () => {
@@ -91,7 +114,7 @@ describe("AppointmentPicker", () => {
     await user.click(screen.getByRole("radio", { name: "Friday 11 December, booked" }))
     expect(await screen.findByText("This day is booked.")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Show Saturday" }))
-    expect(await screen.findByRole("radio", { name: "10:00 am, morning, open" })).toBeInTheDocument()
+    expect(await screen.findByRole("radio", { name: "10:00 am, morning, open" })).toHaveClass("slot-reveal")
     expect(screen.getByRole("radio", { name: "Saturday 12 December, 1 opening" })).toHaveAttribute("aria-checked", "true")
   })
 
