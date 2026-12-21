@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react"
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react"
+import { calendarFileName, downloadCalendar, visitCalendar } from "./calendar"
 import {
   dayPart,
   formatDayOfMonth,
@@ -49,6 +50,7 @@ export function AppointmentPicker({
   const [picked, setPicked] = useState<{ date: string; id: string } | null>(null)
   const [cursor, setCursor] = useState({ date: selectedDate, index: 0 })
   const [confirmed, setConfirmed] = useState<ConfirmedVisit | null>(null)
+  const [returning, setReturning] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [focusTick, setFocusTick] = useState(0)
   const focusTarget = useRef<"slip" | "day" | null>(null)
@@ -111,6 +113,7 @@ export function AppointmentPicker({
 
   function selectDate(date: string, focusDay = false) {
     setNotice(null)
+    setReturning(false)
     setSelectedDate(date)
     if (focusDay) {
       focusTarget.current = "day"
@@ -144,6 +147,7 @@ export function AppointmentPicker({
   function chooseAnother() {
     setConfirmed(null)
     setPicked(null)
+    setReturning(true)
     setNotice("Choose another time.")
     focusTarget.current = "day"
     setFocusTick((value) => value + 1)
@@ -175,13 +179,18 @@ export function AppointmentPicker({
           visitLabel={visitLabel}
           durationMinutes={durationMinutes}
           patientName={patientName}
+          timeZone={timeZone}
           zoneLabel={zoneLabel}
           headingRef={slipRef}
           titleId={titleId}
           onChooseAnother={chooseAnother}
         />
       ) : (
-        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,28rem)_20rem] lg:gap-x-14">
+        <div
+          className={`grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,28rem)_20rem] lg:gap-x-14 ${
+            returning ? "picker-return" : ""
+          }`}
+        >
           <div className="min-w-0 bg-sheet px-4 pt-6 pb-36 sm:px-6 lg:pb-6">
             <p className="font-serif text-2xl leading-none text-ink">{clinicName}</p>
             <h1 id={titleId} className="mt-4 text-3xl leading-tight font-bold">
@@ -251,6 +260,7 @@ export function AppointmentPicker({
 
                 {phase === "ready" && slots.length > 0 ? (
                   <SlotList
+                    key={selectedDate}
                     date={selectedDate}
                     zoneLabel={zoneLabel}
                     slots={slots}
@@ -416,9 +426,10 @@ function SlotList({
                 onClick={() => onSelect(slot, index)}
                 onKeyDown={(event) => onKeyDown(event, index)}
                 aria-label={`${formatTime(slot.minutes)}, ${dayPart(slot.minutes).toLowerCase()}, ${status.toLowerCase()}`}
-                className={`flex min-h-11 w-full items-center gap-3 border-b border-rule px-1 text-left ${
+                className={`slot-reveal flex min-h-11 w-full items-center gap-3 border-b border-rule px-1 text-left ${
                   slot.available ? "hover:bg-open-soft" : "bg-held-bg text-held"
                 } ${selected ? "bg-open-soft text-ink shadow-[inset_3px_0_0_var(--open)]" : ""}`}
+                style={{ "--slot-index": index } as CSSProperties}
               >
                 <span className="time-figure w-28 shrink-0 text-base" aria-hidden="true">
                   {formatTime(slot.minutes)}
@@ -485,6 +496,7 @@ function ConfirmedSlip({
   visitLabel,
   durationMinutes,
   patientName,
+  timeZone,
   zoneLabel,
   headingRef,
   titleId,
@@ -496,13 +508,31 @@ function ConfirmedSlip({
   visitLabel: string
   durationMinutes: number
   patientName: string
+  timeZone: string
   zoneLabel: string
   headingRef: RefObject<HTMLHeadingElement | null>
   titleId: string
   onChooseAnother: () => void
 }) {
+  function addToCalendar() {
+    const details = {
+      date: visit.date,
+      minutes: visit.slot.minutes,
+      durationMinutes,
+      clinicName,
+      clinicianName,
+      visitLabel,
+      patientName,
+      timeZone,
+    }
+    downloadCalendar(calendarFileName(details), visitCalendar(details))
+  }
+
   return (
     <div className="slip slip-enter col-span-full max-w-md px-6 pt-8 pb-6">
+      <p className="receipt-mark" aria-hidden="true">
+        <CheckIcon />
+      </p>
       <h1 id={titleId} ref={headingRef} tabIndex={-1} className="text-3xl leading-tight font-bold">
         Time confirmed
       </h1>
@@ -532,10 +562,23 @@ function ConfirmedSlip({
           </dd>
         </div>
       </dl>
-      <button type="button" className="btn btn-quiet mt-8" onClick={onChooseAnother}>
-        Choose another time
-      </button>
+      <div className="mt-8 flex flex-col gap-3">
+        <button type="button" className="btn btn-primary" onClick={addToCalendar}>
+          Add to calendar (.ics)
+        </button>
+        <button type="button" className="btn btn-quiet" onClick={onChooseAnother}>
+          Reschedule
+        </button>
+      </div>
     </div>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 
