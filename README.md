@@ -1,12 +1,14 @@
 # healthcare-ui
 
+**Live demo: [healthcare-ui.sergushkin.dev](https://healthcare-ui.sergushkin.dev)**
+
 [![CI](https://github.com/sergushkincom/healthcare-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/sergushkincom/healthcare-ui/actions/workflows/ci.yml)
 
 React component library for healthtech and wellness products — booking flows, intake forms, care plans, appointment pickers, and more.
 
 **Status:** In progress. The first component is an appointment time picker. Any data is mock-only — no real patient data.
 
-**Live demo: [healthcare-ui.pages.dev](https://healthcare-ui.pages.dev)** — book a fictional visit with the mouse, the keyboard, or on a phone. The demo week always starts tomorrow (Berlin time), so it never shows dates that have passed. The old deploy at [healthcare-ui-sage.vercel.app](https://healthcare-ui-sage.vercel.app) is still up.
+Book a fictional visit with the mouse, the keyboard, or on a phone. The demo week always starts tomorrow (Berlin time), so it never shows dates that have passed.
 
 ## Run it locally
 
