@@ -4,7 +4,7 @@
 
 A small set of interface components for healthtech and wellness products. The first one is an appointment time picker: choose a day, see which times are open and which are taken, pick one, and confirm it.
 
-The home page is the live demo: https://healthcare-ui.pages.dev (Cloudflare Pages, static export of `main`). The old Vercel URL, https://healthcare-ui-sage.vercel.app, stays up for now.
+The home page is the live demo: https://healthcare-ui.sergushkin.dev (Cloudflare Pages, static export of `main`).
 
 ## Audience
 
@@ -31,7 +31,7 @@ People building patient-facing booking flows, and anyone reviewing the component
 
 ## Hosting
 
-Cloudflare Pages at https://healthcare-ui.pages.dev. Static export only. Build command `npm run build`, output directory `out`. The old Vercel URL (https://healthcare-ui-sage.vercel.app) stays up for now. No server code.
+Cloudflare Pages at https://healthcare-ui.sergushkin.dev. Static export only. Build command `npm run build`, output directory `out`. No server code.
 
 ## Constraints
 
