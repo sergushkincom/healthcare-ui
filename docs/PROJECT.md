@@ -28,7 +28,7 @@ People building patient-facing booking flows, and anyone reviewing the component
 - An intake form and a care-plan summary, in the same visual system.
 - A way for the picker to start from a chosen date, and to show a visit that was already confirmed.
 - Publishable package entry, if this should be installed rather than copied.
-- [DENYS: say what you want the second component to be, and whether this should stay a preview app or become a package.]
+- Open: which component comes second, and whether this stays a preview app or becomes a package.
 
 ## Hosting
 
@@ -50,5 +50,3 @@ The preview is a clinic day book on a cool plaster wall: a paper sheet for the d
 Shader backgrounds, 3D cards, and shimmer buttons do not belong on a control someone uses to pick a visit. Those libraries stay unused until a screen actually needs them.
 
 The light wall is the default. A night wall follows the system's dark mode (`prefers-color-scheme`): the same token names in `app/globals.css` get darker values, so component code does not change. Both themes are checked by axe in CI.
-
-[DENYS: change the clinic name, the palette, or the type if you want this to feel more like your work.]
