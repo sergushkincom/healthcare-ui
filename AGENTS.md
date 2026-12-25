@@ -40,8 +40,6 @@ Cloudflare Pages at https://healthcare-ui.sergushkin.dev. Static export only (`o
 
 Commit as Denys Sergushkin when he is the author of the change. Do not commit secrets, `.next`, or `node_modules`.
 
-[DENYS: add anything else you want agents to follow in this repo.]
-
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
