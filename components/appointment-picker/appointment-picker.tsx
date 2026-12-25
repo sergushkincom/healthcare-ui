@@ -33,6 +33,19 @@ function scrollIntoView(element: HTMLElement | null) {
   })
 }
 
+/** The preview now scrolls inside the page, so a carried-over offset would hide the receipt top. */
+function scrollOverflowParentToStart(element: HTMLElement | null) {
+  let node = element?.parentElement ?? null
+  while (node) {
+    const overflowY = getComputedStyle(node).overflowY
+    if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight) {
+      node.scrollTop = 0
+      return
+    }
+    node = node.parentElement
+  }
+}
+
 export function AppointmentPicker({
   clinicName,
   clinicianName,
@@ -55,6 +68,7 @@ export function AppointmentPicker({
   const [focusTick, setFocusTick] = useState(0)
   const focusTarget = useRef<"slip" | "day" | null>(null)
   const slipRef = useRef<HTMLHeadingElement>(null)
+  const slipRootRef = useRef<HTMLDivElement>(null)
   const dayRefs = useRef<Array<HTMLButtonElement | null>>([])
   const titleId = useId()
 
@@ -102,7 +116,8 @@ export function AppointmentPicker({
     if (!target) return
     focusTarget.current = null
     if (target === "slip") {
-      slipRef.current?.focus()
+      scrollOverflowParentToStart(slipRootRef.current)
+      slipRef.current?.focus({ preventScroll: true })
       return
     }
     const index = days.findIndex((day) => day.date === selectedDate)
@@ -182,6 +197,7 @@ export function AppointmentPicker({
           timeZone={timeZone}
           zoneLabel={zoneLabel}
           headingRef={slipRef}
+          rootRef={slipRootRef}
           titleId={titleId}
           onChooseAnother={chooseAnother}
         />
@@ -499,6 +515,7 @@ function ConfirmedSlip({
   timeZone,
   zoneLabel,
   headingRef,
+  rootRef,
   titleId,
   onChooseAnother,
 }: {
@@ -511,6 +528,7 @@ function ConfirmedSlip({
   timeZone: string
   zoneLabel: string
   headingRef: RefObject<HTMLHeadingElement | null>
+  rootRef: RefObject<HTMLDivElement | null>
   titleId: string
   onChooseAnother: () => void
 }) {
@@ -529,7 +547,7 @@ function ConfirmedSlip({
   }
 
   return (
-    <div className="slip slip-enter col-span-full max-w-md px-6 pt-8 pb-6">
+    <div ref={rootRef} className="slip slip-enter col-span-full max-w-md px-6 pt-8 pb-6">
       <p className="receipt-mark" aria-hidden="true">
         <CheckIcon />
       </p>

@@ -51,7 +51,8 @@
 
 html,
 body {
-  overflow-x: clip;
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -104,7 +105,12 @@ body {
 }
 
 .choice-bar {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: 0.75rem;
+}
+
+.site-footer {
+  min-height: 2rem;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .slip {

@@ -48,6 +48,7 @@ import { AppointmentPicker } from "@/components/appointment-picker/appointment-p
 - A live region announces loading, booked days, and the chosen time.
 - With reduced motion turned on in the system, the times, the confirmed receipt, the return to the picker, and the loading bars do not animate.
 - The demo fits a 390px phone screen without sideways scrolling.
+- The project footer stays at the bottom of the screen, with GitHub, the README, and a link to the author. On a phone it sits under the confirm bar.
 - Every pull request runs [axe](https://github.com/dequelabs/axe-core) through Playwright on each demo state (times loaded, time selected, booked day, confirmed) in light, dark, and a phone viewport. A serious or critical violation fails CI. The same run checks reduced motion and the 390px layout.
 
 ## Scripts
