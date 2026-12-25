@@ -65,8 +65,6 @@ import { AppointmentPicker } from "@/components/appointment-picker/appointment-p
 
 The interface type is [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) (Braille Institute, SIL Open Font License). The clinic name and the chosen time use [Source Serif 4](https://github.com/adobe-fonts/source-serif) (Adobe, SIL Open Font License). Both are self-hosted by `next/font`. The component code in this repo is original.
 
-[DENYS: add a line here if you want the README to sound more like you.]
-
 ## License
 
 MIT, see [LICENSE](LICENSE).
