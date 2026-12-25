@@ -118,6 +118,67 @@ test.describe("appointment picker demo", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
   })
+
+  test("keeps the project footer on screen and linked to the repo", async ({ page }) => {
+    await openDemo(page)
+    const footer = page.getByRole("contentinfo")
+    await expect(footer).toBeVisible()
+    await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/sergushkincom/healthcare-ui",
+    )
+    await expect(footer.getByRole("link", { name: "README" })).toHaveAttribute(
+      "href",
+      "https://github.com/sergushkincom/healthcare-ui#readme",
+    )
+    await expect(footer.getByRole("link", { name: /Built by Denys Sergushkin/ })).toHaveAttribute(
+      "href",
+      "https://sergushkin.dev",
+    )
+    await expect(page.getByText("Fictional clinic. This preview does not book a real visit.")).toHaveCount(1)
+
+    const footerBox = await footer.boundingBox()
+    const viewport = page.viewportSize()
+    expect(footerBox).not.toBeNull()
+    expect(viewport).not.toBeNull()
+    expect(footerBox!.y + footerBox!.height).toBeGreaterThan(viewport!.height - 2)
+    expect(footerBox!.y).toBeGreaterThan(viewport!.height / 2)
+  })
+
+  test("stacks the footer under the phone confirm bar", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "The confirm bar sticks to the bottom only on a phone.")
+    await openDemo(page)
+    const confirm = page.getByRole("button", { name: "Confirm time" })
+    const bar = page.locator(".choice-bar")
+    const footer = page.getByRole("contentinfo")
+    await expect(confirm).toBeVisible()
+    await expect(footer).toBeVisible()
+
+    const confirmBox = await confirm.boundingBox()
+    const barBox = await bar.boundingBox()
+    const footerBox = await footer.boundingBox()
+    expect(confirmBox).not.toBeNull()
+    expect(barBox).not.toBeNull()
+    expect(footerBox).not.toBeNull()
+    expect(confirmBox!.y + confirmBox!.height).toBeLessThanOrEqual(footerBox!.y + 1)
+    expect(footerBox!.y - (barBox!.y + barBox!.height)).toBeLessThanOrEqual(2)
+    expect(footerBox!.y + footerBox!.height).toBeGreaterThan((page.viewportSize()?.height ?? 0) - 2)
+  })
+
+  test("shows the confirmed receipt after scrolling the times", async ({ page }) => {
+    await openDemo(page)
+    await page.getByRole("radio", { name: /4:00 pm, afternoon, open/ }).scrollIntoViewIfNeeded()
+    await page.getByRole("radio", { name: /8:30 am, morning, open/ }).click()
+    await page.getByRole("button", { name: "Confirm 8:30 am" }).click()
+    const heading = page.getByRole("heading", { name: "Time confirmed" })
+    await expect(heading).toBeVisible()
+    const headingBox = await heading.boundingBox()
+    const slipBox = await page.locator(".slip").boundingBox()
+    expect(headingBox).not.toBeNull()
+    expect(slipBox).not.toBeNull()
+    expect(headingBox!.y).toBeGreaterThanOrEqual(0)
+    expect(slipBox!.y).toBeGreaterThanOrEqual(0)
+  })
 })
 
 function formatViolations(

@@ -1,11 +1,12 @@
+import { SiteFooter } from "@/components/site-footer"
 import { AppointmentPreview } from "./preview"
 
 const SOURCE_URL = "https://github.com/sergushkincom/healthcare-ui"
 
 export default function Page() {
   return (
-    <>
-      <header className="mx-auto flex w-full max-w-5xl items-baseline justify-between gap-4 px-4 pt-6 sm:px-8">
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <header className="mx-auto flex w-full max-w-5xl shrink-0 items-baseline justify-between gap-4 px-4 pt-6 sm:px-8">
         <p className="text-sm text-muted">healthcare-ui</p>
         <a
           href={SOURCE_URL}
@@ -14,14 +15,13 @@ export default function Page() {
           Source on GitHub
         </a>
       </header>
-      <main className="mx-auto w-full min-w-0 max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+      <main className="mx-auto flex min-h-0 w-full min-w-0 max-w-5xl flex-1 flex-col overflow-y-auto px-4 pt-6 sm:px-8 sm:pt-10">
         <AppointmentPreview />
-      </main>
-      <footer className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-8">
-        <p className="max-w-sm text-sm text-muted">
+        <p className="mt-8 mb-6 max-w-sm shrink-0 text-sm text-muted lg:mb-10">
           Fictional clinic. This preview does not book a real visit.
         </p>
-      </footer>
-    </>
+      </main>
+      <SiteFooter />
+    </div>
   )
 }

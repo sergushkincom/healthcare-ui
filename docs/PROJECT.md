@@ -18,6 +18,7 @@ People building patient-facing booking flows, and anyone reviewing the component
 - Keyboard use: arrows move through days and times, Enter or Space picks a time, then Confirm.
 - Screen reader names for days and times, a live region for results, and visible text for open, unavailable, full, and selected. State is not carried by color alone.
 - Fictional clinic, clinician, and patient. No contact details.
+- A thin footer stays at the bottom of the screen, with the MIT line, GitHub, README, and a link to sergushkin.dev. On a phone it sits under the confirm bar.
 - The clinic's time zone, named next to the times, in the summary, and on the confirmed receipt.
 - Light and dark themes from the same tokens.
 - Tests for the picker and the date formatting, plus Playwright + axe checks of every demo state in light, dark, and mobile, a reduced-motion check, and a 390px layout check.
