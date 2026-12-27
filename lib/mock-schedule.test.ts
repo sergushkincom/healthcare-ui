@@ -34,6 +34,37 @@ describe("buildSchedule", () => {
     expect(slots[0]).toEqual({ id: "2026-12-10-540", minutes: 540, available: true })
     expect(slotsFor(schedule, "2026-12-13")).toEqual([])
   })
+
+  it("adds later weeks after the first six clinic days", () => {
+    const dates = buildSchedule("2026-12-08", 2).map((day) => day.date)
+    expect(dates).toHaveLength(12)
+    expect(dates.slice(0, 6)).toEqual([
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-14",
+      "2026-12-15",
+    ])
+    expect(dates.slice(6)).toEqual([
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-21",
+      "2026-12-22",
+    ])
+    expect(dates).not.toContain("2026-12-13")
+    expect(dates).not.toContain("2026-12-20")
+  })
+
+  it("repeats the booked third day in each later week", () => {
+    const days = toBookableDays(buildSchedule("2027-03-01", 3))
+    expect(days).toHaveLength(18)
+    expect(days[2].openings).toBe(0)
+    expect(days[8].openings).toBe(0)
+    expect(days[14].openings).toBe(0)
+  })
 })
 
 describe("todayIn", () => {

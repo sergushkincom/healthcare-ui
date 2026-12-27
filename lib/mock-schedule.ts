@@ -95,18 +95,31 @@ function addDays(iso: string, count: number): Date {
   return new Date(Date.UTC(year, (month ?? 1) - 1, (day ?? 1) + count))
 }
 
+/** Open clinic days in one demo week. The clinic is closed on Sunday. */
+export const CLINIC_DAYS_PER_WEEK = dayPatterns.length
+
+/** How many weeks the preview offers, starting with the week after today. */
+export const PREVIEW_WEEKS = 4
+
 /**
  * The clinic's next open days after `today`, Monday to Saturday (the clinic is
  * closed on Sunday), each filled with the next pattern. The live demo always
  * starts tomorrow, so it never shows a week that has already passed.
+ *
+ * `weeks` repeats that six-day book. Each later week uses the same patterns,
+ * so the third day of every week stays fully booked.
  */
-export function buildSchedule(today: string): DemoSchedule {
+export function buildSchedule(today: string, weeks = 1): DemoSchedule {
   const schedule: DemoSchedule = []
-  for (let offset = 1; schedule.length < dayPatterns.length; offset += 1) {
+  const total = Math.max(0, weeks) * CLINIC_DAYS_PER_WEEK
+  for (let offset = 1; schedule.length < total; offset += 1) {
     const day = addDays(today, offset)
     if (day.getUTCDay() === 0) continue
     const date = day.toISOString().slice(0, 10)
-    schedule.push({ date, slots: toSlots(date, dayPatterns[schedule.length]) })
+    schedule.push({
+      date,
+      slots: toSlots(date, dayPatterns[schedule.length % CLINIC_DAYS_PER_WEEK]),
+    })
   }
   return schedule
 }

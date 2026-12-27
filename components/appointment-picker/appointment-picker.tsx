@@ -9,6 +9,7 @@ import {
   formatRange,
   formatTime,
   formatTimeZone,
+  formatWeekRange,
   formatWeekdayLong,
   formatWeekdayShort,
   nextOpenDay,
@@ -17,6 +18,28 @@ import {
 import type { AppointmentPickerProps, ConfirmedVisit, TimeSlot } from "./types"
 
 type LoadResult = { date: string; slots: TimeSlot[] } | { date: string; error: true }
+
+/** Six clinic days at a time. Extra days page with Previous week and Next week. */
+const DAYS_PER_WEEK = 6
+
+function weekCountFor(days: AppointmentPickerProps["days"]): number {
+  return Math.max(1, Math.ceil(days.length / DAYS_PER_WEEK))
+}
+
+function daysOnWeek(days: AppointmentPickerProps["days"], weekIndex: number): AppointmentPickerProps["days"] {
+  const start = weekIndex * DAYS_PER_WEEK
+  return days.slice(start, start + DAYS_PER_WEEK)
+}
+
+function weekIndexForDate(days: AppointmentPickerProps["days"], date: string): number {
+  const index = days.findIndex((day) => day.date === date)
+  if (index < 0) return 0
+  return Math.floor(index / DAYS_PER_WEEK)
+}
+
+function daysKey(days: AppointmentPickerProps["days"]): string {
+  return days.map((day) => day.date).join(",")
+}
 
 function prefersReducedMotion(): boolean {
   return (
@@ -58,6 +81,8 @@ export function AppointmentPicker({
   onConfirm,
 }: AppointmentPickerProps) {
   const [selectedDate, setSelectedDate] = useState(days[0]?.date ?? "")
+  const [weekIndex, setWeekIndex] = useState(0)
+  const [seenDays, setSeenDays] = useState(() => daysKey(days))
   const [result, setResult] = useState<LoadResult | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [picked, setPicked] = useState<{ date: string; id: string } | null>(null)
@@ -72,6 +97,23 @@ export function AppointmentPicker({
   const dayRefs = useRef<Array<HTMLButtonElement | null>>([])
   const titleId = useId()
 
+  const currentDaysKey = daysKey(days)
+  const daysChanged = currentDaysKey !== seenDays
+  if (daysChanged) {
+    setSeenDays(currentDaysKey)
+    setWeekIndex(0)
+    setSelectedDate(days[0]?.date ?? "")
+    setPicked(null)
+    setNotice(null)
+  }
+
+  const weekCount = weekCountFor(days)
+  const safeWeek = daysChanged ? 0 : Math.min(weekIndex, weekCount - 1)
+  const visibleDays = daysOnWeek(days, safeWeek)
+
+  if (!daysChanged && visibleDays.length > 0 && !visibleDays.some((day) => day.date === selectedDate)) {
+    setSelectedDate(visibleDays[0]?.date ?? "")
+  }
   if (picked && picked.date !== selectedDate) {
     setPicked(null)
   }
@@ -120,20 +162,34 @@ export function AppointmentPicker({
       slipRef.current?.focus({ preventScroll: true })
       return
     }
-    const index = days.findIndex((day) => day.date === selectedDate)
+    const index = visibleDays.findIndex((day) => day.date === selectedDate)
     const button = dayRefs.current[index]
     button?.focus()
     scrollIntoView(button)
-  }, [focusTick, days, selectedDate])
+  }, [focusTick, visibleDays, selectedDate])
 
   function selectDate(date: string, focusDay = false) {
     setNotice(null)
     setReturning(false)
+    setWeekIndex(weekIndexForDate(days, date))
     setSelectedDate(date)
     if (focusDay) {
       focusTarget.current = "day"
       setFocusTick((value) => value + 1)
     }
+  }
+
+  function showWeek(nextWeek: number) {
+    const clamped = Math.max(0, Math.min(weekCount - 1, nextWeek))
+    const nextDays = daysOnWeek(days, clamped)
+    const first = nextDays[0]
+    if (!first) return
+    setWeekIndex(clamped)
+    setSelectedDate(first.date)
+    setReturning(false)
+    setNotice(`Showing ${formatWeekRange(nextDays.map((day) => day.date))}.`)
+    focusTarget.current = "day"
+    setFocusTick((value) => value + 1)
   }
 
   function moveCursor(index: number) {
@@ -221,12 +277,24 @@ export function AppointmentPicker({
             </p>
 
             {days.length > 0 ? (
-              <DayStrip
-                days={days}
-                selectedDate={selectedDate}
-                onSelect={selectDate}
-                buttonRefs={dayRefs}
-              />
+              <>
+                {weekCount > 1 ? (
+                  <WeekPager
+                    weekIndex={safeWeek}
+                    weekCount={weekCount}
+                    rangeLabel={formatWeekRange(visibleDays.map((day) => day.date))}
+                    onPrevious={() => showWeek(safeWeek - 1)}
+                    onNext={() => showWeek(safeWeek + 1)}
+                  />
+                ) : null}
+                <DayStrip
+                  days={visibleDays}
+                  selectedDate={selectedDate}
+                  onSelect={selectDate}
+                  buttonRefs={dayRefs}
+                  spaced={weekCount === 1}
+                />
+              </>
             ) : (
               <p className="mt-8 text-base">No days to show.</p>
             )}
@@ -304,16 +372,56 @@ export function AppointmentPicker({
   )
 }
 
+function WeekPager({
+  weekIndex,
+  weekCount,
+  rangeLabel,
+  onPrevious,
+  onNext,
+}: {
+  weekIndex: number
+  weekCount: number
+  rangeLabel: string
+  onPrevious: () => void
+  onNext: () => void
+}) {
+  const previousDisabled = weekIndex === 0
+  const nextDisabled = weekIndex >= weekCount - 1
+  return (
+    <div className="mt-6 grid grid-cols-2 items-center gap-x-2 gap-y-2">
+      <button
+        type="button"
+        className="btn btn-quiet justify-self-start px-3 text-sm"
+        disabled={previousDisabled}
+        onClick={onPrevious}
+      >
+        Previous week
+      </button>
+      <button
+        type="button"
+        className="btn btn-quiet col-start-2 row-start-1 justify-self-end px-3 text-sm"
+        disabled={nextDisabled}
+        onClick={onNext}
+      >
+        Next week
+      </button>
+      <p className="col-span-2 text-center text-sm text-muted">{rangeLabel}</p>
+    </div>
+  )
+}
+
 function DayStrip({
   days,
   selectedDate,
   onSelect,
   buttonRefs,
+  spaced = true,
 }: {
   days: AppointmentPickerProps["days"]
   selectedDate: string
   onSelect: (date: string) => void
   buttonRefs: RefObject<Array<HTMLButtonElement | null>>
+  spaced?: boolean
 }) {
   function move(index: number) {
     const next = days[index]
@@ -336,7 +444,11 @@ function DayStrip({
   }
 
   return (
-    <div role="radiogroup" aria-label="Choose a day" className="day-strip mt-6 flex min-w-0 gap-1 overflow-x-auto pb-1">
+    <div
+      role="radiogroup"
+      aria-label="Choose a day"
+      className={`day-strip flex min-w-0 gap-1 overflow-x-auto pb-1 ${spaced ? "mt-6" : "mt-3"}`}
+    >
       {days.map((day, index) => {
         const selected = day.date === selectedDate
         return (

@@ -119,6 +119,39 @@ test.describe("appointment picker demo", () => {
     expect(overflow).toBeLessThanOrEqual(0)
   })
 
+  test("pages to the following week and back", async ({ page }) => {
+    await openDemo(page)
+    const firstDay = page.getByRole("radiogroup", { name: "Choose a day" }).getByRole("radio").nth(0)
+    const firstDayName = await firstDay.getAttribute("aria-label")
+    expect(firstDayName).toBeTruthy()
+
+    await expect(page.getByRole("button", { name: "Previous week" })).toBeDisabled()
+    await page.getByRole("button", { name: "Next week" }).click()
+    await expect(page.getByRole("radio", { name: firstDayName! })).toHaveCount(0)
+    await expect(page.getByRole("radio", { name: /8:30 am, morning, open/ })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Previous week" })).toBeEnabled()
+
+    await page.getByRole("button", { name: "Previous week" }).click()
+    await expect(page.getByRole("radio", { name: firstDayName! })).toBeVisible()
+    await expect(page.getByRole("radio", { name: /8:30 am, morning, open/ })).toBeVisible()
+  })
+
+  test("has no serious or critical axe violations on the following week", async ({ page }) => {
+    await openDemo(page)
+    await page.getByRole("button", { name: "Next week" }).click()
+    await expect(page.getByRole("radio", { name: /8:30 am, morning, open/ })).toBeVisible()
+    await expectNoBlockingViolations(page, "following week")
+  })
+
+  test("fits a 390px phone on the following week without sideways scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openDemo(page)
+    await page.getByRole("button", { name: "Next week" }).click()
+    await expect(page.getByRole("radio", { name: /8:30 am, morning, open/ })).toBeVisible()
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+
   test("keeps the project footer on screen and linked to the repo", async ({ page }) => {
     await openDemo(page)
     const footer = page.getByRole("contentinfo")
