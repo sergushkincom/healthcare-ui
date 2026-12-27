@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react"
 import { AppointmentPicker } from "@/components/appointment-picker/appointment-picker"
-import { buildSchedule, previewVisit, slotsFor, todayIn, toBookableDays } from "@/lib/mock-schedule"
+import { buildSchedule, PREVIEW_WEEKS, previewVisit, slotsFor, todayIn, toBookableDays } from "@/lib/mock-schedule"
 
 const PREVIEW_DELAY_MS = 450
 
@@ -21,7 +21,7 @@ function clinicTodayOnServer(): null {
 
 export function AppointmentPreview() {
   const today = useSyncExternalStore(subscribe, clinicToday, clinicTodayOnServer)
-  const schedule = useMemo(() => (today ? buildSchedule(today) : null), [today])
+  const schedule = useMemo(() => (today ? buildSchedule(today, PREVIEW_WEEKS) : null), [today])
   const days = useMemo(() => (schedule ? toBookableDays(schedule) : []), [schedule])
   const loadDay = useCallback(
     (date: string) => {

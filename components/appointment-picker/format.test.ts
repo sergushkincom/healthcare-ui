@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatLongDate, formatRange, formatTime, formatTimeZone, nextOpenDay } from "./format"
+import { formatLongDate, formatRange, formatTime, formatTimeZone, formatWeekRange, nextOpenDay } from "./format"
 
 describe("format", () => {
   it("formats a clinic date without shifting the day", () => {
@@ -28,5 +28,11 @@ describe("format", () => {
   it("names the clinic time zone with its city", () => {
     expect(formatTimeZone("Europe/Berlin", "2026-12-09")).toBe("Central European Time (Berlin)")
     expect(formatTimeZone("America/New_York", "2026-07-01")).toBe("Eastern Time (New York)")
+  })
+
+  it("names the days on screen as a week range", () => {
+    expect(formatWeekRange(["2026-12-09", "2026-12-10", "2026-12-15"])).toBe("9–15 December")
+    expect(formatWeekRange(["2026-12-30", "2027-01-05"])).toBe("30 December – 5 January")
+    expect(formatWeekRange(["2026-12-09"])).toBe("9 December")
   })
 })

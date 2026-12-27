@@ -176,3 +176,97 @@ describe("AppointmentPicker", () => {
     expect(screen.getByText("No days to show.")).toBeInTheDocument()
   })
 })
+
+const twoWeeks: AppointmentDay[] = [
+  { date: "2026-12-09", openings: 2 },
+  { date: "2026-12-10", openings: 1 },
+  { date: "2026-12-11", openings: 0 },
+  { date: "2026-12-12", openings: 1 },
+  { date: "2026-12-14", openings: 1 },
+  { date: "2026-12-15", openings: 1 },
+  { date: "2026-12-16", openings: 1 },
+  { date: "2026-12-17", openings: 1 },
+  { date: "2026-12-18", openings: 0 },
+  { date: "2026-12-19", openings: 1 },
+  { date: "2026-12-21", openings: 1 },
+  { date: "2026-12-22", openings: 1 },
+]
+
+const twoWeekSlots: Record<string, TimeSlot[]> = {
+  "2026-12-09": [slot("2026-12-09", 8 * 60 + 30, true), slot("2026-12-09", 14 * 60, true)],
+  "2026-12-10": [slot("2026-12-10", 9 * 60, true)],
+  "2026-12-11": [],
+  "2026-12-12": [slot("2026-12-12", 10 * 60, true)],
+  "2026-12-14": [slot("2026-12-14", 11 * 60, true)],
+  "2026-12-15": [slot("2026-12-15", 15 * 60, true)],
+  "2026-12-16": [slot("2026-12-16", 9 * 60 + 30, true)],
+  "2026-12-17": [slot("2026-12-17", 10 * 60, true)],
+  "2026-12-18": [],
+  "2026-12-19": [slot("2026-12-19", 14 * 60, true)],
+  "2026-12-21": [slot("2026-12-21", 8 * 60 + 30, true)],
+  "2026-12-22": [slot("2026-12-22", 16 * 60, true)],
+}
+
+describe("AppointmentPicker week paging", () => {
+  function renderWeeks() {
+    render(
+      <AppointmentPicker
+        {...visit}
+        days={twoWeeks}
+        loadDay={async (date) => twoWeekSlots[date] ?? []}
+      />,
+    )
+  }
+
+  it("shows the first week and can open the following week", async () => {
+    const user = userEvent.setup()
+    renderWeeks()
+
+    expect(screen.getByRole("button", { name: "Previous week" })).toBeDisabled()
+    expect(screen.getByText("9–15 December")).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Wednesday 9 December, 2 openings" })).toBeInTheDocument()
+    expect(screen.queryByRole("radio", { name: "Wednesday 16 December, 1 opening" })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Next week" }))
+
+    expect(screen.getByText("16–22 December")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Next week" })).toBeDisabled()
+    expect(screen.getByRole("radio", { name: "Wednesday 16 December, 1 opening" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+    expect(await screen.findByRole("radio", { name: "9:30 am, morning, open" })).toBeInTheDocument()
+    expect(screen.queryByRole("radio", { name: "Wednesday 9 December, 2 openings" })).not.toBeInTheDocument()
+  })
+
+  it("returns to the earlier week", async () => {
+    const user = userEvent.setup()
+    renderWeeks()
+    await user.click(screen.getByRole("button", { name: "Next week" }))
+    await screen.findByRole("radio", { name: "9:30 am, morning, open" })
+    await user.click(screen.getByRole("button", { name: "Previous week" }))
+
+    expect(screen.getByText("9–15 December")).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Wednesday 9 December, 2 openings" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+    expect(await screen.findByRole("radio", { name: "8:30 am, morning, open" })).toBeInTheDocument()
+  })
+
+  it("opens a later week when the next opening is there", async () => {
+    const user = userEvent.setup()
+    renderWeeks()
+    await user.click(screen.getByRole("button", { name: "Next week" }))
+    await screen.findByRole("radio", { name: "9:30 am, morning, open" })
+    await user.click(screen.getByRole("radio", { name: "Friday 18 December, booked" }))
+    expect(await screen.findByText("This day is booked.")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Show Saturday" }))
+    expect(screen.getByText("16–22 December")).toBeInTheDocument()
+    expect(await screen.findByRole("radio", { name: "2:00 pm, afternoon, open" })).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Saturday 19 December, 1 opening" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+  })
+})

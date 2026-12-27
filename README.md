@@ -8,7 +8,7 @@ React component library for healthtech and wellness products — booking flows, 
 
 **Status:** In progress. The first component is an appointment time picker. Any data is mock-only — no real patient data.
 
-Book a fictional visit with the mouse, the keyboard, or on a phone. The demo week always starts tomorrow (Berlin time), so it never shows dates that have passed.
+Book a fictional visit with the mouse, the keyboard, or on a phone. The demo week always starts tomorrow (Berlin time), so it never shows dates that have passed. Previous week and Next week move through the following weeks.
 
 ## Run it locally
 
@@ -39,7 +39,7 @@ import { AppointmentPicker } from "@/components/appointment-picker/appointment-p
 />
 ```
 
-`days` lists the dates a person can look at, with how many openings each one has. `loadDay` returns the slots for one date. A slot is `{ id, minutes, available }`, with `minutes` counted from midnight. `timeZone` is the clinic's IANA zone; the picker names it ("Times in Central European Time (Berlin)") next to the times, in the summary, and on the confirmed receipt. The picker shows loading, a booked day, a selected time, and a confirmed time, in light and dark (it follows the system setting). After a day change, the times appear one after another. Confirming a time opens a receipt with the visit details, a calendar download, and Reschedule.
+`days` lists the dates a person can look at, with how many openings each one has. The picker shows six days at a time. When `days` has more than six dates, Previous week and Next week move through the rest. `loadDay` returns the slots for one date. A slot is `{ id, minutes, available }`, with `minutes` counted from midnight. `timeZone` is the clinic's IANA zone; the picker names it ("Times in Central European Time (Berlin)") next to the times, in the summary, and on the confirmed receipt. The picker shows loading, a booked day, a selected time, and a confirmed time, in light and dark (it follows the system setting). After a day change, the times appear one after another. Confirming a time opens a receipt with the visit details, a calendar download, and Reschedule.
 
 ## Accessibility
 

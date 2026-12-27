@@ -9,6 +9,7 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
 const weekdayLong = new Intl.DateTimeFormat("en-GB", { weekday: "long" })
 const weekdayShort = new Intl.DateTimeFormat("en-GB", { weekday: "short" })
 const dayOfMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric" })
+const dayAndMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" })
 
 export function dateFromISO(iso: string): Date {
   const [year, month, day] = iso.split("-").map(Number)
@@ -29,6 +30,21 @@ export function formatWeekdayShort(iso: string): string {
 
 export function formatDayOfMonth(iso: string): string {
   return dayOfMonth.format(dateFromISO(iso))
+}
+
+/** Compact range for the days on screen, e.g. "9–15 December" or "30 December – 5 January". */
+export function formatWeekRange(dates: string[]): string {
+  if (dates.length === 0) return ""
+  const first = dates[0]
+  const last = dates[dates.length - 1]
+  if (!first || !last) return ""
+  if (first === last) return dayAndMonth.format(dateFromISO(first))
+  const start = dateFromISO(first)
+  const end = dateFromISO(last)
+  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+    return `${start.getDate()}–${dayAndMonth.format(end)}`
+  }
+  return `${dayAndMonth.format(start)} – ${dayAndMonth.format(end)}`
 }
 
 export function formatClock(minutes: number): string {
