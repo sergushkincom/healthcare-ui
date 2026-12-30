@@ -49,7 +49,8 @@ describe("AppointmentPicker", () => {
         }),
     )
 
-    expect(screen.getByText("Checking openings")).toBeInTheDocument()
+    expect(screen.getByText("Checking openings…")).toBeInTheDocument()
+    expect(document.querySelectorAll(".skeleton-slot")).toHaveLength(6)
     resolveDay(byDate["2026-12-09"])
 
     expect(await screen.findByRole("radio", { name: "8:30 am, morning, open" })).toBeInTheDocument()
@@ -107,15 +108,37 @@ describe("AppointmentPicker", () => {
     }
   })
 
-  it("explains a booked day and moves to the next opening", async () => {
+  it("explains a booked day and jumps to the next open slot", async () => {
     const user = userEvent.setup()
     renderPicker()
     await screen.findByRole("radio", { name: "8:30 am, morning, open" })
     await user.click(screen.getByRole("radio", { name: "Friday 11 December, booked" }))
-    expect(await screen.findByText("This day is booked.")).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Show Saturday" }))
-    expect(await screen.findByRole("radio", { name: "10:00 am, morning, open" })).toHaveClass("slot-reveal")
+    expect(await screen.findByText(/No slots, next available:/)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Go to Sat/ }))
+    const nextSlot = await screen.findByRole("radio", { name: "10:00 am, morning, selected" })
+    expect(nextSlot).toHaveAttribute("aria-checked", "true")
+    expect(nextSlot).toHaveFocus()
     expect(screen.getByRole("radio", { name: "Saturday 12 December, 1 opening" })).toHaveAttribute("aria-checked", "true")
+    expect(screen.getByRole("button", { name: "Confirm 10:00 am" })).not.toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("shows slot-shaped placeholders while a newly chosen day loads", async () => {
+    const user = userEvent.setup()
+    let resolveFriday: (slots: TimeSlot[]) => void = () => {}
+    renderPicker((date) => {
+      if (date === "2026-12-11") {
+        return new Promise((resolve) => {
+          resolveFriday = resolve
+        })
+      }
+      return Promise.resolve(byDate[date] ?? [])
+    })
+    await screen.findByRole("radio", { name: "8:30 am, morning, open" })
+    await user.click(screen.getByRole("radio", { name: "Friday 11 December, booked" }))
+    expect(screen.getByText("Checking openings…")).toBeInTheDocument()
+    expect(document.querySelectorAll(".skeleton-slot")).toHaveLength(6)
+    resolveFriday(byDate["2026-12-11"])
+    expect(await screen.findByText(/No slots, next available:/)).toBeInTheDocument()
   })
 
   it("moves between days and times with the keyboard", async () => {
@@ -124,7 +147,7 @@ describe("AppointmentPicker", () => {
     const wednesday = await screen.findByRole("radio", { name: "Wednesday 9 December, 2 openings" })
     wednesday.focus()
     await user.keyboard("{ArrowRight}")
-    expect(await screen.findByText("This day is booked.")).toBeInTheDocument()
+    expect(await screen.findByText(/No slots, next available:/)).toBeInTheDocument()
 
     await user.keyboard("{ArrowLeft}")
     const first = await screen.findByRole("radio", { name: "8:30 am, morning, open" })

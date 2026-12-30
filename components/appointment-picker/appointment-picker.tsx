@@ -6,17 +6,22 @@ import {
   dayPart,
   formatDayOfMonth,
   formatLongDate,
+  formatNextAvailable,
   formatRange,
   formatTime,
   formatTimeZone,
-  formatWeekdayLong,
   formatWeekdayShort,
-  nextOpenDay,
   openingsLabel,
 } from "./format"
+import { nextAvailableSlot, type NextOpening } from "./next-slot"
 import type { AppointmentPickerProps, ConfirmedVisit, TimeSlot } from "./types"
 
 type LoadResult = { date: string; slots: TimeSlot[] } | { date: string; error: true }
+type NextOpeningState =
+  | { forDate: string; status: "loading" }
+  | { forDate: string; status: "found"; opening: NextOpening }
+  | { forDate: string; status: "none" }
+  | { forDate: string; status: "error" }
 
 function prefersReducedMotion(): boolean {
   return (
@@ -66,10 +71,16 @@ export function AppointmentPicker({
   const [returning, setReturning] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [focusTick, setFocusTick] = useState(0)
+  const [nextOpening, setNextOpening] = useState<NextOpeningState | null>(null)
+  const [nextAttempt, setNextAttempt] = useState(0)
+  const [slotFocusTick, setSlotFocusTick] = useState(0)
+  const [focusSlotId, setFocusSlotId] = useState<string | null>(null)
   const focusTarget = useRef<"slip" | "day" | null>(null)
+  const pendingJump = useRef<{ date: string; id: string } | null>(null)
   const slipRef = useRef<HTMLHeadingElement>(null)
   const slipRootRef = useRef<HTMLDivElement>(null)
   const dayRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const emptyCardRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
   if (picked && picked.date !== selectedDate) {
@@ -88,12 +99,14 @@ export function AppointmentPicker({
           ? "error"
           : "ready"
 
-  const slots = result && result.date === selectedDate && !("error" in result) ? result.slots : []
-  const openCount = slots.filter((slot) => slot.available).length
-  const selectedSlot = slots.find((slot) => slot.id === picked?.id) ?? null
-  const following = nextOpenDay(days, selectedDate)
-  const cursorIndex = slots.length === 0 ? 0 : Math.min(cursor.index, slots.length - 1)
+  const slots = result && result.date === selectedDate && !("error" in result) ? result.slots : null
+  const openSlots = slots ?? []
+  const openCount = openSlots.filter((slot) => slot.available).length
+  const selectedSlot = openSlots.find((slot) => slot.id === picked?.id) ?? null
+  const cursorIndex = openSlots.length === 0 ? 0 : Math.min(cursor.index, openSlots.length - 1)
   const zoneLabel = formatTimeZone(timeZone, selectedDate || days[0]?.date || "1970-01-01")
+  const nextForDay =
+    phase === "ready" && openCount === 0 && nextOpening && nextOpening.forDate === selectedDate ? nextOpening : null
 
   useEffect(() => {
     if (!selectedDate) return
@@ -125,6 +138,43 @@ export function AppointmentPicker({
     button?.focus()
     scrollIntoView(button)
   }, [focusTick, days, selectedDate])
+
+  useEffect(() => {
+    if (phase !== "ready" || openCount !== 0 || !selectedDate) return
+    let cancelled = false
+    nextAvailableSlot(days, selectedDate, loadDay).then(
+      (opening) => {
+        if (cancelled) return
+        if (opening) setNextOpening({ forDate: selectedDate, status: "found", opening })
+        else setNextOpening({ forDate: selectedDate, status: "none" })
+      },
+      () => {
+        if (!cancelled) setNextOpening({ forDate: selectedDate, status: "error" })
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [phase, openCount, selectedDate, days, loadDay, nextAttempt])
+
+  useEffect(() => {
+    if (phase !== "ready" || openCount !== 0) return
+    scrollIntoView(emptyCardRef.current)
+  }, [phase, openCount, selectedDate, nextForDay?.status])
+
+  useEffect(() => {
+    const pending = pendingJump.current
+    if (!pending || phase !== "ready" || pending.date !== selectedDate || !slots) return
+    pendingJump.current = null
+    const index = slots.findIndex((slot) => slot.id === pending.id && slot.available)
+    if (index === -1) return
+    const slot = slots[index]
+    setPicked({ date: selectedDate, id: slot.id })
+    setCursor({ date: selectedDate, index })
+    setNotice(`${formatTime(slot.minutes)} selected.`)
+    setFocusSlotId(slot.id)
+    setSlotFocusTick((value) => value + 1)
+  }, [phase, selectedDate, slots])
 
   function selectDate(date: string, focusDay = false) {
     setNotice(null)
@@ -168,15 +218,29 @@ export function AppointmentPicker({
     setFocusTick((value) => value + 1)
   }
 
+  function jumpToOpening(opening: NextOpening) {
+    pendingJump.current = { date: opening.date, id: opening.slot.id }
+    selectDate(opening.date)
+  }
+
+  const nextOpeningLabel =
+    nextForDay?.status === "found"
+      ? formatNextAvailable(nextForDay.opening.date, nextForDay.opening.slot.minutes)
+      : null
+
   const liveText =
     notice ??
     (phase === "loading"
-      ? `Checking ${formatLongDate(selectedDate)}.`
+      ? `Checking ${formatLongDate(selectedDate)}…`
       : phase === "error"
         ? "Openings did not load."
         : phase === "ready"
           ? openCount === 0
-            ? `${formatLongDate(selectedDate)} is booked.`
+            ? nextOpeningLabel
+              ? `No slots. Next available: ${nextOpeningLabel}.`
+              : nextForDay?.status === "none"
+                ? "No slots. No other openings in this list."
+                : "No slots."
             : `${formatLongDate(selectedDate)}, ${openingsLabel(openCount)}.`
           : "")
 
@@ -236,11 +300,11 @@ export function AppointmentPicker({
                 <h2 className="text-xl leading-snug font-bold">{formatLongDate(selectedDate)}</h2>
                 <p className="mt-1 text-base text-muted">
                   {phase === "loading"
-                    ? "Checking openings"
+                    ? "Checking openings…"
                     : phase === "error"
                       ? "Openings did not load"
                       : openCount === 0
-                        ? "This day is booked."
+                        ? "No slots"
                         : openingsLabel(openCount)}
                 </p>
 
@@ -260,28 +324,27 @@ export function AppointmentPicker({
                 ) : null}
 
                 {phase === "ready" && openCount === 0 ? (
-                  <div className="mt-5 flex max-w-sm flex-col items-start gap-3">
-                    {following ? (
-                      <>
-                        <p>The next opening is {formatLongDate(following.date)}.</p>
-                        <button type="button" className="btn btn-quiet" onClick={() => selectDate(following.date, true)}>
-                          Show {formatWeekdayLong(following.date)}
-                        </button>
-                      </>
-                    ) : (
-                      <p>No other openings in this list.</p>
-                    )}
-                  </div>
+                  <EmptyDayCard
+                    cardRef={emptyCardRef}
+                    nextOpening={nextForDay}
+                    onJump={jumpToOpening}
+                    onRetry={() => {
+                      setNextOpening({ forDate: selectedDate, status: "loading" })
+                      setNextAttempt((value) => value + 1)
+                    }}
+                  />
                 ) : null}
 
-                {phase === "ready" && slots.length > 0 ? (
+                {phase === "ready" && openSlots.length > 0 ? (
                   <SlotList
                     key={selectedDate}
                     date={selectedDate}
                     zoneLabel={zoneLabel}
-                    slots={slots}
+                    slots={openSlots}
                     selectedId={selectedSlot?.id ?? null}
                     cursorIndex={cursorIndex}
+                    focusSlotId={focusSlotId}
+                    focusTick={slotFocusTick}
                     onMove={moveCursor}
                     onSelect={selectSlot}
                   />
@@ -372,12 +435,61 @@ function DayStrip({
   )
 }
 
+function EmptyDayCard({
+  cardRef,
+  nextOpening,
+  onJump,
+  onRetry,
+}: {
+  cardRef: RefObject<HTMLDivElement | null>
+  nextOpening: NextOpeningState | null
+  onJump: (opening: NextOpening) => void
+  onRetry: () => void
+}) {
+  const found = nextOpening?.status === "found" ? nextOpening.opening : null
+  const label = found ? formatNextAvailable(found.date, found.slot.minutes) : null
+
+  return (
+    <div
+      ref={cardRef}
+      className="empty-day-card mt-5 flex max-w-sm scroll-mb-48 flex-col items-start gap-3 border border-rule bg-sheet px-4 py-4"
+    >
+      {found && label ? (
+        <>
+          <p className="text-base font-bold">
+            No slots, next available: <span className="whitespace-nowrap">{label}</span>
+          </p>
+          <button type="button" className="btn btn-quiet" onClick={() => onJump(found)}>
+            Go to {label}
+          </button>
+        </>
+      ) : (
+        <p className="text-base font-bold">No slots</p>
+      )}
+      {nextOpening?.status === "loading" || !nextOpening ? (
+        <p className="text-base text-muted">Looking for the next opening…</p>
+      ) : null}
+      {nextOpening?.status === "none" ? <p>No other openings in this list.</p> : null}
+      {nextOpening?.status === "error" ? (
+        <>
+          <p>The next opening did not load.</p>
+          <button type="button" className="btn btn-quiet" onClick={onRetry}>
+            Try again
+          </button>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
 function SlotList({
   date,
   zoneLabel,
   slots,
   selectedId,
   cursorIndex,
+  focusSlotId,
+  focusTick,
   onMove,
   onSelect,
 }: {
@@ -386,10 +498,20 @@ function SlotList({
   slots: TimeSlot[]
   selectedId: string | null
   cursorIndex: number
+  focusSlotId: string | null
+  focusTick: number
   onMove: (index: number) => void
   onSelect: (slot: TimeSlot, index: number) => void
 }) {
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([])
+
+  useEffect(() => {
+    if (!focusSlotId) return
+    const index = slots.findIndex((slot) => slot.id === focusSlotId)
+    const button = buttonRefs.current[index]
+    button?.focus()
+    scrollIntoView(button)
+  }, [focusSlotId, focusTick, slots])
   const indexed = slots.map((slot, index) => ({ slot, index }))
   const groups: Array<{ period: string; items: typeof indexed }> = []
   for (const item of indexed) {
@@ -610,12 +732,12 @@ function ClockIcon() {
 }
 
 function SlotSkeleton() {
-  const widths = ["w-full", "w-10/12", "w-full", "w-8/12", "w-11/12", "w-full"]
   return (
-    <div className="mt-4" aria-hidden="true">
-      {widths.map((width, index) => (
-        <div key={index} className="flex h-11 items-center border-b border-rule">
-          <div className={`skeleton-bar h-3 bg-rule ${width}`} />
+    <div className="slot-list mt-4" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="skeleton-slot flex min-h-11 w-full items-center gap-3 border-b border-rule px-1">
+          <div className="skeleton-bar h-3 w-28 shrink-0 bg-rule" />
+          <div className="skeleton-bar h-3 w-16 bg-rule" />
         </div>
       ))}
     </div>

@@ -46,6 +46,11 @@ export function formatTime(minutes: number): string {
   return `${formatClock(minutes)} ${formatPeriod(minutes)}`
 }
 
+/** Short next-opening label, e.g. "Thu 10:30 am". */
+export function formatNextAvailable(iso: string, minutes: number): string {
+  return `${formatWeekdayShort(iso)}\u00a0${formatClock(minutes)}\u00a0${formatPeriod(minutes)}`
+}
+
 export function formatRange(startMinutes: number, durationMinutes: number): string {
   const end = startMinutes + durationMinutes
   const startPeriod = formatPeriod(startMinutes)
