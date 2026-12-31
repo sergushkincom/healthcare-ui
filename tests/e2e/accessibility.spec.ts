@@ -38,8 +38,12 @@ test.describe("appointment picker demo", () => {
     await openDemo(page)
     // The demo week rolls forward daily; the third day is always fully booked.
     await page.getByRole("radio", { name: /, booked$/ }).click()
-    await expect(page.getByText("This day is booked.")).toBeVisible()
+    await expect(page.getByText(/No slots, next available:/)).toBeVisible()
+    const jump = page.getByRole("button", { name: /Go to / })
+    await expect(jump).toBeVisible()
     await expectNoBlockingViolations(page, "booked day")
+    await jump.click()
+    await expect(page.getByRole("radio", { name: /9:00 am, morning, selected/ })).toBeVisible()
   })
 
   test("has no serious or critical axe violations once confirmed", async ({ page }) => {

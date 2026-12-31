@@ -14,7 +14,7 @@ People building patient-facing booking flows, and anyone reviewing the component
 
 - Next.js app with the preview on `/`, deployed on Cloudflare Pages and linked from the README.
 - Demo dates that roll forward: the week starts tomorrow in the clinic's time zone, skips Sunday, and the third day is always fully booked. The schedule is computed in the browser from today's date, so a static export does not freeze the week on the day the site was built.
-- `AppointmentPicker`, with loading, a booked day, a selected time, a confirmed receipt, and a failed load. Switching days reveals the times in a short stagger. The receipt can download a calendar file or return to the picker.
+- `AppointmentPicker`, with loading, a booked day, a selected time, a confirmed receipt, and a failed load. Switching days shows slot-shaped placeholders, then reveals the times in a short stagger. A day with no free times names the next open slot and can jump to it. The receipt can download a calendar file or return to the picker.
 - Keyboard use: arrows move through days and times, Enter or Space picks a time, then Confirm.
 - Screen reader names for days and times, a live region for results, and visible text for open, unavailable, full, and selected. State is not carried by color alone.
 - Fictional clinic, clinician, and patient. No contact details.

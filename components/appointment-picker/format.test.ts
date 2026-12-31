@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatLongDate, formatRange, formatTime, formatTimeZone, nextOpenDay } from "./format"
+import { formatLongDate, formatNextAvailable, formatRange, formatTime, formatTimeZone, nextOpenDay } from "./format"
 
 describe("format", () => {
   it("formats a clinic date without shifting the day", () => {
@@ -11,6 +11,7 @@ describe("format", () => {
     expect(formatTime(8 * 60 + 30)).toBe("8:30 am")
     expect(formatTime(14 * 60)).toBe("2:00 pm")
     expect(formatTime(12 * 60)).toBe("12:00 pm")
+    expect(formatNextAvailable("2026-12-10", 10 * 60 + 30)).toBe("Thu\u00a010:30\u00a0am")
     expect(formatRange(8 * 60 + 30, 30)).toBe("8:30–9:00 am")
     expect(formatRange(11 * 60 + 30, 30)).toBe("11:30 am–12:00 pm")
   })
